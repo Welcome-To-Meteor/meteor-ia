@@ -1,0 +1,22 @@
+{
+ "fps_sugerido": 30,
+ "total": 4.6,
+ "lineas": [
+  {
+   "texto": "Ejemplo: reemplázame con la voz de tu guion.",
+   "archivo": "voz-01.mp3",
+   "inicio": 0.3,
+   "dur": 3.7,
+   "palabras": [
+    { "w": "Ejemplo:", "t0": 0.05, "t1": 0.6 },
+    { "w": "reemplázame", "t0": 0.75, "t1": 1.5 },
+    { "w": "con", "t0": 1.55, "t1": 1.7 },
+    { "w": "la", "t0": 1.72, "t1": 1.8 },
+    { "w": "voz", "t0": 1.85, "t1": 2.2 },
+    { "w": "de", "t0": 2.25, "t1": 2.35 },
+    { "w": "tu", "t0": 2.4, "t1": 2.55 },
+    { "w": "guion.", "t0": 2.6, "t1": 3.3 }
+   ]
+  }
+ ]
+}

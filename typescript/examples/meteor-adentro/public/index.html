@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meteor adentro · app de referencia</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 960px; margin: 0 auto; padding: 16px; line-height: 1.5; }
+    section { border: 1px solid #8884; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    label { display: block; margin: 6px 0; }
+    input { padding: 4px 6px; }
+    #estado { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; }
+    #bandeja { width: 100%; height: 640px; border: 0; }
+  </style>
+</head>
+<body>
+  <h1>Meteor adentro</h1>
+  <p>Tu plataforma, con el WhatsApp de tu comercio y su bandeja adentro. Cuatro pasos.</p>
+
+  <section>
+    <h2>1. Crea la cuenta del comercio</h2>
+    <form id="alta">
+      <label>Negocio <input name="business_name" required></label>
+      <label>Correo del dueño <input name="owner_email" type="email" required></label>
+      <label>Nombre del dueño <input name="owner_name" required></label>
+      <label>Celular del dueño <input name="owner_phone" placeholder="+573001234567" required></label>
+      <button type="submit">Crear cuenta</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>2. Conecta su WhatsApp</h2>
+    <button id="conectar" disabled>Conectar WhatsApp</button>
+  </section>
+
+  <section>
+    <h2>3. El webhook confirma la línea</h2>
+    <p>El aviso del navegador no es la verdad: la línea queda conectada cuando llega <code>channel.line.connected</code> a tu servidor.</p>
+    <button id="refrescar" disabled>Ver estado</button>
+    <div id="estado"></div>
+  </section>
+
+  <section>
+    <h2>4. Su bandeja, dentro de tu página</h2>
+    <label>Color de marca <input id="color" type="color" value="#0F7B6C"></label>
+    <label>Idioma
+      <select id="idioma"><option value="es">Español</option><option value="en">English</option></select>
+    </label>
+    <label><input id="oscuro" type="checkbox"> Tema oscuro</label>
+    <label><input id="sin-buscador" type="checkbox"> Ocultar el buscador (se fija al abrir)</label>
+    <button id="abrir" disabled>Abrir bandeja</button>
+    <button id="cerrar" disabled>Cerrar bandeja</button>
+    <span id="sin-leer"></span>
+    <iframe id="bandeja" title="Bandeja de WhatsApp" hidden></iframe>
+  </section>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

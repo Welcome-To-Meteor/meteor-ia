@@ -1,0 +1,59 @@
+{
+  "name": "@meteor.ia/sdk",
+  "version": "0.19.0",
+  "description": "SDK oficial de TypeScript para la API de Meteor — infraestructura agéntica como servicio.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Welcome-To-Meteor/meteor-ia-sdk.git",
+    "directory": "typescript"
+  },
+  "homepage": "https://developers.meteor.com.co",
+  "bugs": {
+    "url": "https://github.com/Welcome-To-Meteor/meteor-ia-sdk/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "default": "./dist/browser/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "examples"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "jest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "meteor-ia",
+    "meteor.ia",
+    "whatsapp",
+    "whatsapp-api",
+    "whatsapp-cloud-api",
+    "cloud-api",
+    "mcp",
+    "sdk",
+    "api",
+    "agents",
+    "ai"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "clip-video",
+  "private": true,
+  "description": "Proyecto de video de Clip (Remotion). Copiado de la plantilla del plugin Clip de Meteor.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Video entrega/sin-audio.mp4",
+    "cuadro": "remotion still src/index.ts Video cuadros/cuadro.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.528",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.528"
+  }
+}

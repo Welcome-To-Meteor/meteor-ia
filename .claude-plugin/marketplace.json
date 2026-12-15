@@ -1,0 +1,15 @@
+{
+  "name": "meteor",
+  "description": "Meteor para Claude: tu cuenta de Meteor y el método de sus Mets dentro de Claude Code.",
+  "owner": {
+    "name": "Meteor",
+    "url": "https://meteor.com.co"
+  },
+  "plugins": [
+    {
+      "name": "meteor",
+      "source": "./plugins/meteor",
+      "description": "El conector de Meteor con tu API key y una skill por Met: la base de Meteor, meteor-api (construir sobre Meteor por API, SDK y MCP), Clip (videos con animación) y Clip autor (recetas y estilos de Meteor Studio)."
+    }
+  ]
+}

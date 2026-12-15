@@ -1,0 +1,49 @@
+{
+  "name": "@meteor.ia/cli",
+  "version": "0.8.0",
+  "description": "CLI oficial de Meteor — ejecuta y conversa con tus Mets desde la terminal.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Welcome-To-Meteor/meteor-ia-sdk.git",
+    "directory": "cli"
+  },
+  "homepage": "https://developers.meteor.com.co",
+  "bugs": {
+    "url": "https://github.com/Welcome-To-Meteor/meteor-ia-sdk/issues"
+  },
+  "type": "module",
+  "bin": {
+    "met": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --prefix ../sdk && tsc -p tsconfig.json",
+    "typecheck": "npm run build --prefix ../sdk && tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build && node scripts/check-publish.mjs",
+    "test": "npm run build --prefix ../sdk && jest"
+  },
+  "dependencies": {
+    "@meteor.ia/sdk": "^0.17.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.0",
+    "typescript": "^5.6.0"
+  },
+  "keywords": [
+    "meteor",
+    "cli",
+    "agents",
+    "ai",
+    "sdk"
+  ]
+}
