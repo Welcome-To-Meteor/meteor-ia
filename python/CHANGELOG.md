@@ -6,6 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/) y versionado se
 
 - Cobro por ejecución (contrato 3.165.0): `partner.energy.executions(desde=, hasta=, workspace_id=, external_ref=,
   limit=, cursor=)`, lo cobrado por cada ejecución en tus cuentas. Pide `partner:billing:manage`.
+- Estilos de autor y videos hechos fuera de Meteor (contrato 3.167.0): `studio.list_styles()`,
+  `retrieve_style(key)`, `create_style(**params)`, `update_style(key, **params)` y `delete_style(key)` (scopes
+  `agents:read` / `agents:write`); `studio.generate_voice(lines, **params)` (scope `audio:generate`, debita
+  Energía) y `studio.import_video(asset_id, title, **params)` (scope `files:write`). Las recetas aceptan
+  `visibility="all"` desde la cuenta propia de un partner activo.
 - Motivos de cierre (contrato 3.163.0): `conversations.closing_reasons()` y
   `conversations.set_closing_reasons(mode=, reasons=)`. Leer pide `conversations:read`; escribir, `conversations:write`.
 - Configurar la agenda (contrato 3.161.0): `agenda.create_resource()`, `update_resource()`,

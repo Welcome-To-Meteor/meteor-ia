@@ -5,7 +5,7 @@
 // Se regenera con `npm run sdk:types`; `npm run sdk:types:check` falla si
 // quedó desincronizado. Cambiar esto a mano se pierde en la próxima corrida.
 //
-// Contrato 3.166.1 · 729 schemas.
+// Contrato 3.167.0 · 744 schemas.
 
 export type AccountAccessCheckDto = {
   /** `true` si la cuenta no puede operar. `null` si no se pudo comprobar (`status: error`). */
@@ -2827,8 +2827,38 @@ export type CreateStudioRecipeDto = {
   status?: "ready" | "draft";
   /** Los pasos, en orden (hasta 15). Sin ellos, los de la base. */
   steps?: StudioRecipeStepDto[];
-  /** `community`: la ven tu espacio y los espacios de tu comunidad (los atribuidos a tu partner); solo la publica la cuenta propia del partner (403 `community_not_allowed` en cualquier otra). `private`: solo tu espacio. Sin ella, `community` si tu espacio es la cuenta de un partner y `private` si no. */
-  visibility?: "private" | "community";
+  /** `community`: la ven tu espacio y los espacios de tu comunidad (los atribuidos a tu partner). `all`: la ve toda cuenta de Meteor, en su Studio y para su Clip; la publica un partner activo. Las dos las publica solo la cuenta propia del partner (403 `community_not_allowed` en cualquier otra). `private`: solo tu espacio. Sin ella, `community` si tu espacio es la cuenta de un partner y `private` si no. */
+  visibility?: "private" | "community" | "all";
+};
+
+export type CreateStudioStyleDto = {
+  /** Cómo firma el estilo. Sin él, el nombre del partner (o el tuyo). */
+  author_name?: string;
+  /** Un video de ejemplo con el estilo (https). */
+  example_url?: string;
+  /** Fuentes, logos, texturas y referencias (hasta 20). */
+  files?: StudioStyleFileDto[];
+  /** La guía que sigue Clip, hasta 20.000 caracteres (markdown): paleta con sus colores, tipografías y pesos, cómo se mueve (ritmo, transiciones, easing), composición y encuadre, textos en pantalla, sonido, y lo que NUNCA se hace. Manda sobre los gustos de Clip; la marca del cliente pone el logo, el nombre y lo que se dice. */
+  guide?: string;
+  /** Minúsculas, números y guion bajo (2 a 60). Es el id con que Clip lo pide y no cambia después. Sin ella sale del nombre (`neon_tropical`). No puede ser el id de un estilo de Meteor (`holograma`, `neon_brillante`…). */
+  key?: string;
+  /** El nombre que ve la persona y con el que se lo pide a Clip. */
+  name: string;
+  /** Cuándo usarlo, en una línea. */
+  purpose: string;
+  /** `draft`: solo lo ve tu espacio mientras lo terminas. Por defecto `ready`. */
+  status?: "ready" | "draft";
+  /** `all`: lo ve toda cuenta de Meteor (la publica un partner activo). `community`: tu espacio y tu comunidad. Las dos solo desde la cuenta propia del partner (403 `community_not_allowed`). `private`: solo tu espacio. Sin ella, `community` si tu espacio es la cuenta de un partner y `private` si no. */
+  visibility?: "private" | "community" | "all";
+};
+
+export type CreateStudioVoiceDto = {
+  /** Las líneas del guion, en orden (hasta 30): cada una sale en su propio mp3. Para más, parte el guion en dos llamadas. */
+  lines: StudioVoiceLineInputDto[];
+  /** La voz de un estilo, que no es de un Met (`jose`: la de Señal X). Si la mandas, manda sobre `voice_of`. */
+  voice?: "jose";
+  /** El nombre de un Met de tu equipo con voz para video (de alta calidad). Sin `voice` ni `voice_of`, suena la voz de Clip; si Clip no tiene una para video, la de la plataforma (`voice` en la respuesta dice cuál sonó). */
+  voice_of?: string;
 };
 
 export type CreateSupportMessagePublicDto = {
@@ -4449,6 +4479,23 @@ export type ImportRejectionReceiptDto = {
 
 export type ImportRejectionsResultDto = {
   results: ImportRejectionReceiptDto[];
+};
+
+export type ImportStudioVideoDto = {
+  /** El video en la Mediateca de tu espacio: el `id` que devolvió `POST /workspaces/{workspaceId}/assets`. Tiene que ser un video (mp4, mov, webm o m4v) de tu espacio. */
+  asset_id: string;
+  /** Cuánto dura el video, en segundos. Sale como `result.duration_s`. */
+  duration_s?: number;
+  /** El formato del video: Studio lo muestra en ese marco. Sin él, vertical (`9:16`). */
+  format?: "9:16" | "1:1" | "16:9";
+  /** Notas del video (hasta 2.000 caracteres). Quedan guardadas con el proyecto. */
+  notes?: string;
+  /** La receta de Studio con que se hizo (de Meteor o de autor). Sale como `recipe` del proyecto. No se valida contra el catálogo. */
+  recipe_key?: string;
+  /** El estilo de animación con que se hizo, si usó uno. */
+  style_key?: string;
+  /** El nombre del proyecto en «Mis videos» (hasta 120 caracteres). */
+  title: string;
 };
 
 export type InboundWebhookCreatedDto = {
@@ -6851,6 +6898,13 @@ export type StudioProjectVersionDto = {
   version: number;
 };
 
+export type StudioPublishesDto = {
+  /** `true` si además el partner está activo: publica para todas las cuentas de Meteor. */
+  all: boolean;
+  /** `true` si tu espacio es la cuenta propia de un partner: publica para su comunidad. */
+  community: boolean;
+};
+
 export type StudioRecipeAuthorDto = {
   /** Cómo firma la receta. */
   name: string;
@@ -6888,7 +6942,9 @@ export type StudioRecipeDto = {
   /** `null`: los de la receta base. */
   steps: StudioRecipeStepResponseDto[] | null;
   updated_at: string;
-  visibility: "private" | "community";
+  visibility: "private" | "community" | "all";
+  /** `true` si el equipo de Meteor la sacó del catálogo de todas las cuentas: la siguen viendo tu espacio y tu comunidad, y no se vuelve a publicar con `all`. */
+  withdrawn: boolean;
 };
 
 export type StudioRecipeIngredientDto = {
@@ -6925,7 +6981,9 @@ export type StudioRecipeListDto = {
   bases: Array<"gancho" | "lista" | "objecion" | "oferta" | "antes_despues" | "personaje" | "reemplazar_persona" | "reel" | "promo" | "explicador" | "montaje">;
   /** Si tu espacio es la cuenta propia de un partner: publica para su comunidad. `null` si no (tus recetas son privadas). */
   community: StudioRecipeCommunityDto | null;
-  /** Las tuyas (también los borradores) y las de tu comunidad, en el orden en que se crearon. */
+  /** Para qué alcance puede publicar tu espacio. */
+  publishes: StudioPublishesDto;
+  /** Las tuyas (también los borradores), las de tu comunidad y las que un partner publicó para todas las cuentas, sin repetirse. */
   recipes: StudioRecipeDto[];
 };
 
@@ -6942,6 +7000,107 @@ export type StudioRecipeStepResponseDto = {
   approval: boolean;
   what: string;
   who: "clip" | "design" | "feed" | "person";
+};
+
+export type StudioStyleDeletedDto = {
+  deleted: boolean;
+  key: string;
+};
+
+export type StudioStyleDto = {
+  author: StudioRecipeAuthorDto;
+  created_at: string;
+  example_url: string | null;
+  files: StudioStyleFileResponseDto[];
+  guide: string;
+  id: string;
+  /** `true` si lo creó tu espacio: puedes editarlo y borrarlo. */
+  is_mine: boolean;
+  /** El id con que se lo pide a Clip. */
+  key: string;
+  name: string;
+  purpose: string;
+  status: "ready" | "draft";
+  updated_at: string;
+  visibility: "private" | "community" | "all";
+  /** `true` si el equipo de Meteor lo sacó del catálogo de todas las cuentas. */
+  withdrawn: boolean;
+};
+
+export type StudioStyleFileDto = {
+  /** Qué es: una fuente, un logo, una imagen o textura, un video o audio de referencia, u otro. */
+  kind: "font" | "logo" | "image" | "video" | "audio" | "other";
+  /** Cómo se llama el archivo para Clip. */
+  name: string;
+  /** Para qué lo usa el estilo. */
+  purpose?: string;
+  /** La URL pública de un archivo de TU Mediateca: súbelo antes con `POST /workspaces/{workspaceId}/assets` y usa su `url`. Esas URLs no vencen y son lo único que alcanza el computador de Clip; otra URL da 400 `invalid_style`. */
+  url: string;
+};
+
+export type StudioStyleFileResponseDto = {
+  kind: "font" | "logo" | "image" | "video" | "audio" | "other";
+  name: string;
+  purpose: string | null;
+  url: string;
+};
+
+export type StudioStyleListDto = {
+  /** `false`: los estilos de autor todavía no están disponibles en esta cuenta (la lista viene vacía). */
+  available: boolean;
+  /** Para qué alcance puede publicar tu espacio. */
+  publishes: StudioPublishesDto;
+  /** Los tuyos (también los borradores), los de tu comunidad y los publicados para todas las cuentas. */
+  styles: StudioStyleDto[];
+};
+
+export type StudioVoiceDto = {
+  /** `false` si una línea falló a mitad: vienen las anteriores (ya grabadas y cobradas) y `error` dice desde cuál seguir. */
+  complete: boolean;
+  /** La suma de lo que duran las líneas grabadas, en segundos (sin pausas entre ellas). */
+  duration_s: number;
+  /** `null` si se grabaron todas. */
+  error: StudioVoiceErrorDto | null;
+  /** Las líneas grabadas, en orden. */
+  lines: StudioVoiceLineDto[];
+  /** La voz que sonó: la de un estilo, «la voz de <Met>» o la de la plataforma. */
+  voice: string;
+};
+
+export type StudioVoiceErrorDto = {
+  code: string;
+  /** La primera línea que NO se grabó (desde 0): pide de nuevo desde ella. */
+  line_index: number;
+  message: string;
+};
+
+export type StudioVoiceLineDto = {
+  /** El mp3 de esta línea, en el Storage de Meteor: público, se descarga sin llave. */
+  audio_url: string;
+  /** Lo que dura la voz de esta línea, en segundos. */
+  duration_s: number;
+  /** La posición de la línea en `lines` (desde 0). */
+  index: number;
+  /** El texto que se grabó (sin espacios de más). */
+  text: string;
+  /** Cada palabra con su tiempo en este mp3, desde 0. El tono no sale. */
+  words: StudioVoiceWordDto[];
+};
+
+export type StudioVoiceLineInputDto = {
+  /** Lo que dice la voz, hasta 500 letras. Sin corchetes ni asteriscos: el tono va en `tone` y lo que se resalta lo decides en pantalla. */
+  text: string;
+  /** El tono, en inglés: una o dos palabras (`excited`, `very confident`). Va delante de la línea y sus palabras no salen en los tiempos. */
+  tone?: string;
+};
+
+export type StudioVoiceWordDto = {
+  /** Cuándo termina, en segundos desde el inicio del mp3 de su línea. */
+  end_s: number;
+  /** Cuándo empieza, en segundos desde el inicio del mp3 de SU línea. */
+  start_s: number;
+  /** La palabra como la dijo la voz (con su puntuación). */
+  word: string;
 };
 
 export type SupportAttachmentPublicDto = {
@@ -7605,7 +7764,21 @@ export type UpdateStudioRecipeDto = {
   status?: "ready" | "draft";
   /** Reemplaza la lista entera; vacía vuelve a los pasos de la base. */
   steps?: StudioRecipeStepDto[];
-  visibility?: "private" | "community";
+  visibility?: "private" | "community" | "all";
+};
+
+export type UpdateStudioStyleDto = {
+  author_name?: string;
+  /** `null` lo quita. */
+  example_url?: string | null;
+  /** Reemplaza la lista entera. */
+  files?: StudioStyleFileDto[];
+  /** Reemplaza la guía entera. */
+  guide?: string;
+  name?: string;
+  purpose?: string;
+  status?: "ready" | "draft";
+  visibility?: "private" | "community" | "all";
 };
 
 export type UpdateTaskDto = {

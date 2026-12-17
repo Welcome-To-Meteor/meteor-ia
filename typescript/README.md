@@ -100,7 +100,7 @@ await met.images.video({ prompt: 'giro 360', image_base64 });
 - `met.webhooks` — webhooks entrantes (`list`, `create`, `update`, `delete`, `rotateSecret`, `events`, `sample`).
 - `met.tasks` — tareas agénticas (`list`, `create`, `retrieve`, `update`, `setStatus`, `execute`, `executions`).
 - `met.billing` — plan y consumo, solo lectura (`subscription`, `access`, `limits`, `automationUsage`, `consumption`, `executions`, `invoices`, `transactions`).
-- `met.business` — «Mi negocio»: `retrieve` y `update` de la descripción y el prompt del negocio que leen todos los Mets; `retrieve` trae además la zona horaria y el horario de atención (de solo lectura). `update` reemplaza el prompt entero.
+- `met.business` — la sección «Empresa»: `retrieve` y `update` de la descripción y el prompt del negocio que leen todos los Mets; `retrieve` trae además la zona horaria y el horario de atención (de solo lectura). `update` reemplaza el prompt entero.
 - `met.partner.*` — **solo keys de partner**, read-only: `clients.list`, `commissions.list`, `payouts.list`/`summary`. Lo sirve el backend de partners; el SDK enruta a `partnerBaseUrl` de forma transparente.
 
 ## Diagnosticar un canal sin abrir el panel

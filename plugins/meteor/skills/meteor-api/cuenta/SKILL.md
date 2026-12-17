@@ -97,7 +97,7 @@ _Scope:_ `integrations:manage`
 
 ## Para leer entero
 
-- [Operación del workspace](https://developers.meteor.com.co/guias/operacion-del-workspace.md) — Consumo y facturación, archivos, conversaciones, recordatorios, autopiloto, grupos de agentes y Mi negocio — lo que se consulta cuando ya estás en producción.
+- [Operación del workspace](https://developers.meteor.com.co/guias/operacion-del-workspace.md) — Consumo y facturación, archivos, conversaciones, recordatorios, autopiloto, grupos de agentes y Empresa — lo que se consulta cuando ya estás en producción.
 - [Límites y cuotas](https://developers.meteor.com.co/guias/limites.md) — Límite diario de peticiones por workspace, rate limit por key, cabeceras, cuota mensual de los planes Developer y Tech Partner, y qué hacer con cada 429.
 - [Eventos](https://developers.meteor.com.co/guias/eventos.md) — Escucha los eventos del workspace en vivo por SSE, o léelos del registro de los últimos 30 días.
 - [Webhooks entrantes](https://developers.meteor.com.co/guias/webhooks.md) — Registra endpoints que reciben eventos de terceros, con firma HMAC, y conéctalos a un flujo.

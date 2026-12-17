@@ -203,8 +203,9 @@ class Met:
         #: Videos animados de plantilla; cobra Energía por segundo entregado
         #: (scope ``images:generate``).
         self.videos = VideosResource(self.client)
-        #: Meteor Studio: recetas de autor (scopes ``agents:read`` / ``agents:write``)
-        #: y los proyectos de Clip (``files:read``). No consume Energía.
+        #: Meteor Studio: recetas y estilos de autor (scopes ``agents:read`` / ``agents:write``),
+        #: los proyectos de Clip (``files:read`` / ``files:write``) y la voz con tiempos
+        #: (``audio:generate``, la única que debita Energía).
         self.studio = StudioResource(self.client)
         #: Las personas del workspace: id, nombre, correo, rol y si está activa
         #: (scope ``members:read``).

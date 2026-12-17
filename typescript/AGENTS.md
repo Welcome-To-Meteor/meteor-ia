@@ -54,7 +54,7 @@ for await (const ev of met.runs.stream({ input: 'Hola' })) {
 | `met.channels` | Canales: listar, configuración de solo lectura (`getConfig`), plantillas, envío por WhatsApp | `channels:read`, `channels:send`, `channels:manage` |
 | `met.webhooks` | Webhooks entrantes (disparan tareas/eventos) | `webhooks:manage` |
 | `met.billing` | Plan, consumo, facturas (solo lectura) | `billing:read` |
-| `met.business` | Mi negocio: leer y cambiar la descripción y el prompt del negocio (`retrieve`, `update`) | `business:read`, `business:write` |
+| `met.business` | La sección Empresa: leer y cambiar la descripción y el prompt del negocio (`retrieve`, `update`) | `business:read`, `business:write` |
 | `met.partner.*` | **Solo keys de partner** — clientes atribuidos, comisiones, payouts (read-only) | `partner:clients:read`, `partner:commissions:read`, `partner:payouts:read` |
 
 Una key solo puede lo que sus **scopes** permiten. Sin el scope → error

@@ -10888,10 +10888,11 @@
             "type": "array"
           },
           "visibility": {
-            "description": "`community`: la ven tu espacio y los espacios de tu comunidad (los atribuidos a tu partner); solo la publica la cuenta propia del partner (403 `community_not_allowed` en cualquier otra). `private`: solo tu espacio. Sin ella, `community` si tu espacio es la cuenta de un partner y `private` si no.",
+            "description": "`community`: la ven tu espacio y los espacios de tu comunidad (los atribuidos a tu partner). `all`: la ve toda cuenta de Meteor, en su Studio y para su Clip; la publica un partner activo. Las dos las publica solo la cuenta propia del partner (403 `community_not_allowed` en cualquier otra). `private`: solo tu espacio. Sin ella, `community` si tu espacio es la cuenta de un partner y `private` si no.",
             "enum": [
               "private",
-              "community"
+              "community",
+              "all"
             ],
             "example": "community",
             "type": "string"
@@ -10901,6 +10902,114 @@
           "base",
           "name",
           "purpose"
+        ],
+        "type": "object"
+      },
+      "CreateStudioStyleDto": {
+        "properties": {
+          "author_name": {
+            "description": "Cómo firma el estilo. Sin él, el nombre del partner (o el tuyo).",
+            "example": "Simón Acosta",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "example_url": {
+            "description": "Un video de ejemplo con el estilo (https).",
+            "example": "https://…/ejemplo.mp4",
+            "maxLength": 1000,
+            "pattern": "^https:\\/\\/",
+            "type": "string"
+          },
+          "files": {
+            "description": "Fuentes, logos, texturas y referencias (hasta 20).",
+            "items": {
+              "$ref": "#/components/schemas/StudioStyleFileDto"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "guide": {
+            "description": "La guía que sigue Clip, hasta 20.000 caracteres (markdown): paleta con sus colores, tipografías y pesos, cómo se mueve (ritmo, transiciones, easing), composición y encuadre, textos en pantalla, sonido, y lo que NUNCA se hace. Manda sobre los gustos de Clip; la marca del cliente pone el logo, el nombre y lo que se dice.",
+            "example": "## Paleta\n- Fucsia #FF3EA5 …",
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "key": {
+            "description": "Minúsculas, números y guion bajo (2 a 60). Es el id con que Clip lo pide y no cambia después. Sin ella sale del nombre (`neon_tropical`). No puede ser el id de un estilo de Meteor (`holograma`, `neon_brillante`…).",
+            "example": "neon_tropical",
+            "pattern": "^[a-z0-9_]{2,60}$",
+            "type": "string"
+          },
+          "name": {
+            "description": "El nombre que ve la persona y con el que se lo pide a Clip.",
+            "example": "Neón tropical",
+            "maxLength": 80,
+            "minLength": 2,
+            "type": "string"
+          },
+          "purpose": {
+            "description": "Cuándo usarlo, en una línea.",
+            "example": "Reels de producto con energía y color.",
+            "maxLength": 300,
+            "minLength": 2,
+            "type": "string"
+          },
+          "status": {
+            "description": "`draft`: solo lo ve tu espacio mientras lo terminas. Por defecto `ready`.",
+            "enum": [
+              "ready",
+              "draft"
+            ],
+            "example": "ready",
+            "type": "string"
+          },
+          "visibility": {
+            "description": "`all`: lo ve toda cuenta de Meteor (la publica un partner activo). `community`: tu espacio y tu comunidad. Las dos solo desde la cuenta propia del partner (403 `community_not_allowed`). `private`: solo tu espacio. Sin ella, `community` si tu espacio es la cuenta de un partner y `private` si no.",
+            "enum": [
+              "private",
+              "community",
+              "all"
+            ],
+            "example": "all",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose"
+        ],
+        "type": "object"
+      },
+      "CreateStudioVoiceDto": {
+        "properties": {
+          "lines": {
+            "description": "Las líneas del guion, en orden (hasta 30): cada una sale en su propio mp3. Para más, parte el guion en dos llamadas.",
+            "items": {
+              "$ref": "#/components/schemas/StudioVoiceLineInputDto"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "voice": {
+            "description": "La voz de un estilo, que no es de un Met (`jose`: la de Señal X). Si la mandas, manda sobre `voice_of`.",
+            "enum": [
+              "jose"
+            ],
+            "example": "jose",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "voice_of": {
+            "description": "El nombre de un Met de tu equipo con voz para video (de alta calidad). Sin `voice` ni `voice_of`, suena la voz de Clip; si Clip no tiene una para video, la de la plataforma (`voice` en la respuesta dice cuál sonó).",
+            "example": "Sofía",
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines"
         ],
         "type": "object"
       },
@@ -16906,6 +17015,63 @@
         },
         "required": [
           "results"
+        ],
+        "type": "object"
+      },
+      "ImportStudioVideoDto": {
+        "properties": {
+          "asset_id": {
+            "description": "El video en la Mediateca de tu espacio: el `id` que devolvió `POST /workspaces/{workspaceId}/assets`. Tiene que ser un video (mp4, mov, webm o m4v) de tu espacio.",
+            "example": "6f1d2c3b-4a5e-4f60-9a7b-8c9d0e1f2a3b",
+            "format": "uuid",
+            "type": "string"
+          },
+          "duration_s": {
+            "description": "Cuánto dura el video, en segundos. Sale como `result.duration_s`.",
+            "example": 32.4,
+            "maximum": 3600,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "format": {
+            "description": "El formato del video: Studio lo muestra en ese marco. Sin él, vertical (`9:16`).",
+            "enum": [
+              "9:16",
+              "1:1",
+              "16:9"
+            ],
+            "example": "9:16",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notas del video (hasta 2.000 caracteres). Quedan guardadas con el proyecto.",
+            "example": "Versión corta para Reels; la larga va aparte.",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "recipe_key": {
+            "description": "La receta de Studio con que se hizo (de Meteor o de autor). Sale como `recipe` del proyecto. No se valida contra el catálogo.",
+            "example": "testimonio_en_3_actos",
+            "pattern": "^[a-z0-9_]{2,60}$",
+            "type": "string"
+          },
+          "style_key": {
+            "description": "El estilo de animación con que se hizo, si usó uno.",
+            "example": "editorial_lineal",
+            "pattern": "^[a-z0-9_-]{2,60}$",
+            "type": "string"
+          },
+          "title": {
+            "description": "El nombre del proyecto en «Mis videos» (hasta 120 caracteres).",
+            "example": "Lanzamiento de diciembre",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "title"
         ],
         "type": "object"
       },
@@ -25293,6 +25459,25 @@
         ],
         "type": "object"
       },
+      "StudioPublishesDto": {
+        "properties": {
+          "all": {
+            "description": "`true` si además el partner está activo: publica para todas las cuentas de Meteor.",
+            "example": true,
+            "type": "boolean"
+          },
+          "community": {
+            "description": "`true` si tu espacio es la cuenta propia de un partner: publica para su comunidad.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "community",
+          "all"
+        ],
+        "type": "object"
+      },
       "StudioRecipeAuthorDto": {
         "properties": {
           "name": {
@@ -25434,10 +25619,16 @@
           "visibility": {
             "enum": [
               "private",
-              "community"
+              "community",
+              "all"
             ],
             "example": "community",
             "type": "string"
+          },
+          "withdrawn": {
+            "description": "`true` si el equipo de Meteor la sacó del catálogo de todas las cuentas: la siguen viendo tu espacio y tu comunidad, y no se vuelve a publicar con `all`.",
+            "example": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -25454,6 +25645,7 @@
           "status",
           "author",
           "is_mine",
+          "withdrawn",
           "created_at",
           "updated_at"
         ],
@@ -25614,8 +25806,16 @@
             "nullable": true,
             "type": "object"
           },
+          "publishes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudioPublishesDto"
+              }
+            ],
+            "description": "Para qué alcance puede publicar tu espacio."
+          },
           "recipes": {
-            "description": "Las tuyas (también los borradores) y las de tu comunidad, en el orden en que se crearon.",
+            "description": "Las tuyas (también los borradores), las de tu comunidad y las que un partner publicó para todas las cuentas, sin repetirse.",
             "items": {
               "$ref": "#/components/schemas/StudioRecipeDto"
             },
@@ -25626,7 +25826,8 @@
           "available",
           "recipes",
           "bases",
-          "community"
+          "community",
+          "publishes"
         ],
         "type": "object"
       },
@@ -25686,6 +25887,375 @@
           "what",
           "who",
           "approval"
+        ],
+        "type": "object"
+      },
+      "StudioStyleDeletedDto": {
+        "properties": {
+          "deleted": {
+            "example": true,
+            "type": "boolean"
+          },
+          "key": {
+            "example": "neon_tropical",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "key"
+        ],
+        "type": "object"
+      },
+      "StudioStyleDto": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/StudioRecipeAuthorDto"
+          },
+          "created_at": {
+            "example": "2026-12-14T15:00:00.000Z",
+            "type": "string"
+          },
+          "example_url": {
+            "example": null,
+            "nullable": true,
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/StudioStyleFileResponseDto"
+            },
+            "type": "array"
+          },
+          "guide": {
+            "example": "## Paleta\n- Fucsia #FF3EA5 …",
+            "type": "string"
+          },
+          "id": {
+            "example": "3f0c2b1e-7a4d-4b8e-9c1f-2d6e8a0b5c47",
+            "type": "string"
+          },
+          "is_mine": {
+            "description": "`true` si lo creó tu espacio: puedes editarlo y borrarlo.",
+            "example": true,
+            "type": "boolean"
+          },
+          "key": {
+            "description": "El id con que se lo pide a Clip.",
+            "example": "neon_tropical",
+            "type": "string"
+          },
+          "name": {
+            "example": "Neón tropical",
+            "type": "string"
+          },
+          "purpose": {
+            "example": "Reels de producto con energía y color.",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "draft"
+            ],
+            "example": "ready",
+            "type": "string"
+          },
+          "updated_at": {
+            "example": "2026-12-14T15:00:00.000Z",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "community",
+              "all"
+            ],
+            "example": "all",
+            "type": "string"
+          },
+          "withdrawn": {
+            "description": "`true` si el equipo de Meteor lo sacó del catálogo de todas las cuentas.",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "purpose",
+          "guide",
+          "files",
+          "example_url",
+          "visibility",
+          "status",
+          "author",
+          "is_mine",
+          "withdrawn",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "StudioStyleFileDto": {
+        "properties": {
+          "kind": {
+            "description": "Qué es: una fuente, un logo, una imagen o textura, un video o audio de referencia, u otro.",
+            "enum": [
+              "font",
+              "logo",
+              "image",
+              "video",
+              "audio",
+              "other"
+            ],
+            "example": "font",
+            "type": "string"
+          },
+          "name": {
+            "description": "Cómo se llama el archivo para Clip.",
+            "example": "Space Grotesk Bold",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "purpose": {
+            "description": "Para qué lo usa el estilo.",
+            "example": "Titulares, siempre en mayúsculas",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "url": {
+            "description": "La URL pública de un archivo de TU Mediateca: súbelo antes con `POST /workspaces/{workspaceId}/assets` y usa su `url`. Esas URLs no vencen y son lo único que alcanza el computador de Clip; otra URL da 400 `invalid_style`.",
+            "example": "https://…/workspace-assets/171/fuente.ttf",
+            "maxLength": 1000,
+            "pattern": "^https:\\/\\/",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "StudioStyleFileResponseDto": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "font",
+              "logo",
+              "image",
+              "video",
+              "audio",
+              "other"
+            ],
+            "example": "font",
+            "type": "string"
+          },
+          "name": {
+            "example": "Space Grotesk Bold",
+            "type": "string"
+          },
+          "purpose": {
+            "example": "Titulares",
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "example": "https://…/fuente.ttf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "kind",
+          "purpose"
+        ],
+        "type": "object"
+      },
+      "StudioStyleListDto": {
+        "properties": {
+          "available": {
+            "description": "`false`: los estilos de autor todavía no están disponibles en esta cuenta (la lista viene vacía).",
+            "example": true,
+            "type": "boolean"
+          },
+          "publishes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudioPublishesDto"
+              }
+            ],
+            "description": "Para qué alcance puede publicar tu espacio."
+          },
+          "styles": {
+            "description": "Los tuyos (también los borradores), los de tu comunidad y los publicados para todas las cuentas.",
+            "items": {
+              "$ref": "#/components/schemas/StudioStyleDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "available",
+          "styles",
+          "publishes"
+        ],
+        "type": "object"
+      },
+      "StudioVoiceDto": {
+        "properties": {
+          "complete": {
+            "description": "`false` si una línea falló a mitad: vienen las anteriores (ya grabadas y cobradas) y `error` dice desde cuál seguir.",
+            "example": true,
+            "type": "boolean"
+          },
+          "duration_s": {
+            "description": "La suma de lo que duran las líneas grabadas, en segundos (sin pausas entre ellas).",
+            "example": 7.84,
+            "type": "number"
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudioVoiceErrorDto"
+              }
+            ],
+            "description": "`null` si se grabaron todas.",
+            "nullable": true,
+            "type": "object"
+          },
+          "lines": {
+            "description": "Las líneas grabadas, en orden.",
+            "items": {
+              "$ref": "#/components/schemas/StudioVoiceLineDto"
+            },
+            "type": "array"
+          },
+          "voice": {
+            "description": "La voz que sonó: la de un estilo, «la voz de <Met>» o la de la plataforma.",
+            "example": "Jose (locutor)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "complete",
+          "voice",
+          "duration_s",
+          "lines",
+          "error"
+        ],
+        "type": "object"
+      },
+      "StudioVoiceErrorDto": {
+        "properties": {
+          "code": {
+            "example": "voice_generation_failed",
+            "type": "string"
+          },
+          "line_index": {
+            "description": "La primera línea que NO se grabó (desde 0): pide de nuevo desde ella.",
+            "example": 2,
+            "type": "number"
+          },
+          "message": {
+            "example": "La línea 3 no se grabó. Las 2 anteriores sí (ya están cobradas): pide de nuevo solo desde `lines[2]`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "line_index"
+        ],
+        "type": "object"
+      },
+      "StudioVoiceLineDto": {
+        "properties": {
+          "audio_url": {
+            "description": "El mp3 de esta línea, en el Storage de Meteor: público, se descarga sin llave.",
+            "example": "https://cxabyznqncjjnxaerssj.supabase.co/storage/v1/object/public/meteorus-bucket/tts/1765700000000-ab12cd34.mp3",
+            "type": "string"
+          },
+          "duration_s": {
+            "description": "Lo que dura la voz de esta línea, en segundos.",
+            "example": 2.31,
+            "type": "number"
+          },
+          "index": {
+            "description": "La posición de la línea en `lines` (desde 0).",
+            "example": 0,
+            "type": "number"
+          },
+          "text": {
+            "description": "El texto que se grabó (sin espacios de más).",
+            "example": "Tu negocio responde solo, de día y de noche.",
+            "type": "string"
+          },
+          "words": {
+            "description": "Cada palabra con su tiempo en este mp3, desde 0. El tono no sale.",
+            "items": {
+              "$ref": "#/components/schemas/StudioVoiceWordDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "index",
+          "text",
+          "audio_url",
+          "duration_s",
+          "words"
+        ],
+        "type": "object"
+      },
+      "StudioVoiceLineInputDto": {
+        "properties": {
+          "text": {
+            "description": "Lo que dice la voz, hasta 500 letras. Sin corchetes ni asteriscos: el tono va en `tone` y lo que se resalta lo decides en pantalla.",
+            "example": "Tu negocio responde solo, de día y de noche.",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "tone": {
+            "description": "El tono, en inglés: una o dos palabras (`excited`, `very confident`). Va delante de la línea y sus palabras no salen en los tiempos.",
+            "example": "excited",
+            "maxLength": 40,
+            "pattern": "^[a-z]+(?: [a-z]+)?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "StudioVoiceWordDto": {
+        "properties": {
+          "end_s": {
+            "description": "Cuándo termina, en segundos desde el inicio del mp3 de su línea.",
+            "example": 0.88,
+            "type": "number"
+          },
+          "start_s": {
+            "description": "Cuándo empieza, en segundos desde el inicio del mp3 de SU línea.",
+            "example": 0.42,
+            "type": "number"
+          },
+          "word": {
+            "description": "La palabra como la dijo la voz (con su puntuación).",
+            "example": "negocio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "start_s",
+          "end_s"
         ],
         "type": "object"
       },
@@ -28114,9 +28684,70 @@
           "visibility": {
             "enum": [
               "private",
-              "community"
+              "community",
+              "all"
             ],
             "example": "private",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStudioStyleDto": {
+        "properties": {
+          "author_name": {
+            "example": "Simón Acosta",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "example_url": {
+            "description": "`null` lo quita.",
+            "maxLength": 1000,
+            "nullable": true,
+            "pattern": "^https:\\/\\/",
+            "type": "string"
+          },
+          "files": {
+            "description": "Reemplaza la lista entera.",
+            "items": {
+              "$ref": "#/components/schemas/StudioStyleFileDto"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "guide": {
+            "description": "Reemplaza la guía entera.",
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "name": {
+            "example": "Neón tropical",
+            "maxLength": 80,
+            "minLength": 2,
+            "type": "string"
+          },
+          "purpose": {
+            "example": "Reels de producto con energía y color.",
+            "maxLength": 300,
+            "minLength": 2,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "draft"
+            ],
+            "example": "ready",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "community",
+              "all"
+            ],
+            "example": "all",
             "type": "string"
           }
         },
@@ -32100,7 +32731,7 @@
     },
     "description": "Superficie pública de Meteor — infraestructura agéntica como servicio. Generado del código (@ApiPublic); no editar a mano.\n\n**Idempotencia:** cualquier `POST` acepta la cabecera `Idempotency-Key`. Un reintento con la misma key y el mismo cuerpo devuelve la respuesta original (no crea duplicados); con la misma key y un cuerpo distinto responde `409 idempotency_key_reuse`. Las keys se retienen 24 h. Recomendado en Workers/integraciones donde el reintento es inevitable.",
     "title": "Met Public API",
-    "version": "3.166.1"
+    "version": "3.167.0"
   },
   "openapi": "3.0.0",
   "paths": {
@@ -53178,6 +53809,109 @@
         "x-since": "3.106.0"
       }
     },
+    "/studio/projects/import": {
+      "post": {
+        "description": "Un video que terminaste fuera de Meteor (por ejemplo, en Claude Code con el plugin de Clip) entra a «Mis videos» de Meteor Studio como un proyecto listo, con su video, igual que los que hace Clip, y marcado como hecho fuera de Meteor. Primero sube el MP4 a la Mediateca con `POST /workspaces/{workspaceId}/assets` (hasta 25 MB) y manda aquí su `id`; no se aceptan URLs.\n\nEl proyecto no se cambia ni se vuelve a producir en Studio: no trae una receta de Meteor que rehacer. Otra versión se sube como otro proyecto. No consume Energía.\n\nErrores: 400 `asset_not_video` (el archivo no es un video), 404 `asset_not_found` (no está en la Mediateca de tu espacio), 404 `studio_not_enabled` (Meteor Studio no está encendido en tu espacio), 409 `asset_already_in_studio` (ese video ya es de un proyecto de Studio; el mensaje dice cuál) y 409 `asset_unavailable` (el archivo no tiene un enlace para verlo).",
+        "externalDocs": {
+          "description": "Guía: Operación del workspace",
+          "url": "https://developers.meteor.com.co/guias/operacion-del-workspace.html"
+        },
+        "operationId": "StudioImportController_importVideo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportStudioVideoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioProjectDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiErrorConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Sube a Studio un video ya terminado",
+        "tags": [
+          "Files"
+        ],
+        "x-scope": "files:write",
+        "x-since": "3.167.0"
+      }
+    },
     "/studio/projects/{id}/versions": {
       "get": {
         "description": "El historial de un proyecto, la versión más nueva primero, con el archivo exportado de cada una. No consume Energía.",
@@ -53782,6 +54516,615 @@
         ],
         "x-scope": "agents:write",
         "x-since": "3.106.0"
+      }
+    },
+    "/studio/styles": {
+      "get": {
+        "description": "Los estilos de video que creó tu espacio (también los borradores), los que publicó para su comunidad el partner al que está atribuido tu espacio y los que un partner publicó para todas las cuentas. Un estilo es una guía (paleta, letra, movimiento, composición) con sus archivos: Clip lo aplica cuando se le pide un video «con el estilo X». `publishes` dice para qué alcance puede publicar tu espacio. Con `available: false` los estilos de autor todavía no están en esta cuenta. No consume Energía.",
+        "externalDocs": {
+          "description": "Guía: Mets y sus herramientas",
+          "url": "https://developers.meteor.com.co/guias/mets-y-herramientas.html"
+        },
+        "operationId": "StudioStylesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioStyleListDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Los estilos de autor que ve tu espacio",
+        "tags": [
+          "Agents"
+        ],
+        "x-scope": "agents:read",
+        "x-since": "3.167.0"
+      },
+      "post": {
+        "description": "Crea un estilo de video A TU NOMBRE: el nombre, para qué sirve, la guía que sigue Clip y los archivos (fuentes, logos, texturas, referencias; súbelos antes a tu Mediateca). No es una plantilla de código: Clip lo aplica en los videos que hace en su computador.\n\nSi tu espacio es la cuenta propia de un partner, por defecto lo ve toda su comunidad (`community`); un partner activo lo publica para todas las cuentas con `all`. Desde otro espacio queda `private`. 403 `community_not_allowed` si pides `community` o `all` sin poder, 409 `style_key_taken` si la clave ya existe (o es un estilo de Meteor) y 503 `styles_unavailable` si los estilos de autor todavía no están en esta cuenta. No consume Energía.",
+        "externalDocs": {
+          "description": "Guía: Mets y sus herramientas",
+          "url": "https://developers.meteor.com.co/guias/mets-y-herramientas.html"
+        },
+        "operationId": "StudioStylesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudioStyleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioStyleDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiErrorConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Crea un estilo de autor",
+        "tags": [
+          "Agents"
+        ],
+        "x-scope": "agents:write",
+        "x-since": "3.167.0"
+      }
+    },
+    "/studio/styles/{key}": {
+      "delete": {
+        "description": "Saca del catálogo un estilo que creó tu espacio: Clip y quien lo veía dejan de verlo. Los videos hechos con él siguen. 404 `style_not_found` si no es de tu espacio. No consume Energía.",
+        "externalDocs": {
+          "description": "Guía: Mets y sus herramientas",
+          "url": "https://developers.meteor.com.co/guias/mets-y-herramientas.html"
+        },
+        "operationId": "StudioStylesController_remove",
+        "parameters": [
+          {
+            "description": "La clave del estilo (`neon_tropical`).",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioStyleDeletedDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiErrorConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Borra un estilo de autor",
+        "tags": [
+          "Agents"
+        ],
+        "x-scope": "agents:write",
+        "x-since": "3.167.0"
+      },
+      "get": {
+        "description": "Un estilo de autor que ve tu espacio, por su clave, con su guía y sus archivos. 404 `style_not_found` si no existe o tu espacio no lo ve. No consume Energía.",
+        "externalDocs": {
+          "description": "Guía: Mets y sus herramientas",
+          "url": "https://developers.meteor.com.co/guias/mets-y-herramientas.html"
+        },
+        "operationId": "StudioStylesController_get",
+        "parameters": [
+          {
+            "description": "La clave del estilo (`neon_tropical`).",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioStyleDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Un estilo de autor",
+        "tags": [
+          "Agents"
+        ],
+        "x-scope": "agents:read",
+        "x-since": "3.167.0"
+      },
+      "patch": {
+        "description": "Cambia lo que mandes de un estilo que creó tu espacio; lo que no mandas queda igual. `guide` y `files` reemplazan el valor entero. La clave no cambia: es con la que Clip lo pide. Los cambios valen desde el próximo video. 404 `style_not_found` si no es de tu espacio. No consume Energía.",
+        "externalDocs": {
+          "description": "Guía: Mets y sus herramientas",
+          "url": "https://developers.meteor.com.co/guias/mets-y-herramientas.html"
+        },
+        "operationId": "StudioStylesController_update",
+        "parameters": [
+          {
+            "description": "La clave del estilo (`neon_tropical`).",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudioStyleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioStyleDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiErrorConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Edita un estilo de autor",
+        "tags": [
+          "Agents"
+        ],
+        "x-scope": "agents:write",
+        "x-since": "3.167.0"
+      }
+    },
+    "/studio/voice": {
+      "post": {
+        "description": "Para un video que armas fuera de Meteor (por ejemplo, en Claude Code con el plugin de Clip): por cada línea del guion, un mp3 y el tiempo de cada palabra en ese audio, para que las palabras en pantalla caigan cuando la voz las dice. Las mismas reglas y el mismo cobro con que graba Clip. Suena la voz de un estilo (`voice`), la de un Met de tu equipo (`voice_of`) o la de Clip.\n\n**Debita Energía** por cada línea grabada, con la tarifa de la voz de alta calidad (por letra locutada); lo que no se grabó no se cobra. Guarda los tiempos: si el texto de una línea no cambia, no la vuelvas a pedir.\n\nSi una línea falla a mitad, responde 201 con `complete: false`, las anteriores (ya cobradas) y `error.line_index` para pedir solo desde ahí. Errores, ninguno cobra: 400 `validation_error` (una línea vacía, de más de 500 letras o con corchetes o asteriscos, o un tono que no es una o dos palabras en inglés), 400 `unknown_voice`, 404 `met_not_found` (no hay un Met con el nombre de `voice_of`), 404 `clip_not_found` (Clip no está en tu equipo), 404 `studio_not_enabled` (Meteor Studio no está encendido en tu espacio), 409 `voice_unavailable` (la voz de ese Met no sirve para video), 409 `voice_not_allowed` (la cuenta no puede gastar ahora) y 502 `voice_generation_failed`. Una llave de prueba no la ejerce.",
+        "externalDocs": {
+          "description": "Guía: Imágenes",
+          "url": "https://developers.meteor.com.co/guias/imagenes.html"
+        },
+        "operationId": "StudioVoiceController_voice",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudioVoiceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StudioVoiceDto"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Daily-Limit": {
+                "$ref": "#/components/headers/X-Daily-Limit"
+              },
+              "X-Daily-Remaining": {
+                "$ref": "#/components/headers/X-Daily-Remaining"
+              },
+              "X-Daily-Reset": {
+                "$ref": "#/components/headers/X-Daily-Reset"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiErrorInvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiErrorAuth"
+          },
+          "402": {
+            "$ref": "#/components/responses/ApiErrorEnergyDepleted"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiErrorForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiErrorNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiErrorConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiErrorRateLimit"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiErrorServer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Graba la voz de un video con el tiempo de cada palabra",
+        "tags": [
+          "Audio"
+        ],
+        "x-scope": "audio:generate",
+        "x-since": "3.167.0"
       }
     },
     "/task-views/{viewId}": {
@@ -66828,7 +68171,7 @@
     },
     "/workspaces/{workspaceId}/business": {
       "get": {
-        "description": "El nombre, la descripción, el logo y el prompt del negocio del workspace, con su largo y su tope, más la zona horaria y el horario de atención tal como se editan en el panel. El prompt del negocio es el texto que se inyecta en el system prompt de cada Met. No trae los campos del negocio como la moneda o el teléfono (están en `GET /variables`) ni ningún secreto. Con una llave de la propia cuenta llegan las páginas públicas y las solo del equipo. Las páginas reservadas (las que el dueño de la cuenta marcó así en Mi negocio y que ningún Met lee) no llegan nunca por la API, con ninguna llave, y `business_prompt_chars` no las cuenta. Si los niveles de las páginas no se pueden cargar responde 503 `brain_levels_unavailable` en vez de un prompt incompleto. Con una llave de partner llega como lo leería un cliente: sin la página Norte ni las páginas solo del equipo (las que su título o el comienzo de su primer renglón marcan como internas o confidenciales), y `business_prompt_chars` cuenta solo lo que llega. Los Mets leen las páginas del equipo solo en los turnos del equipo (como el chat del panel con sesión); en los canales, en los pasos de una rutina y en los Runs por la API corren como un cliente.",
+        "description": "El nombre, la descripción, el logo y el prompt del negocio del workspace, con su largo y su tope, más la zona horaria y el horario de atención tal como se editan en el panel. El prompt del negocio es el texto que se inyecta en el system prompt de cada Met. No trae los campos del negocio como la moneda o el teléfono (están en `GET /variables`) ni ningún secreto. Con una llave de la propia cuenta llegan las páginas públicas y las solo del equipo. Las páginas reservadas (las que el dueño de la cuenta marcó así en Empresa y que ningún Met lee) no llegan nunca por la API, con ninguna llave, y `business_prompt_chars` no las cuenta. Si los niveles de las páginas no se pueden cargar responde 503 `brain_levels_unavailable` en vez de un prompt incompleto. Con una llave de partner llega como lo leería un cliente: sin la página Norte ni las páginas solo del equipo (las que su título o el comienzo de su primer renglón marcan como internas o confidenciales), y `business_prompt_chars` cuenta solo lo que llega. Los Mets leen las páginas del equipo solo en los turnos del equipo (como el chat del panel con sesión); en los canales, en los pasos de una rutina y en los Runs por la API corren como un cliente.",
         "externalDocs": {
           "description": "Guía: Operación del workspace",
           "url": "https://developers.meteor.com.co/guias/operacion-del-workspace.html"
@@ -66918,7 +68261,7 @@
             "api-key": []
           }
         ],
-        "summary": "Lee los ajustes de Mi negocio",
+        "summary": "Lee los ajustes de la sección Empresa",
         "tags": [
           "Business"
         ],
@@ -67039,7 +68382,7 @@
     },
     "/workspaces/{workspaceId}/business/brand-kit": {
       "get": {
-        "description": "La identidad que siguen los Mets de Diseño, Feed y Clip: nombre de la marca, nicho, idiomas y mercados, públicos, voz (tono, frases propias y prohibidas), lo visual (colores, tipografías, estilo de imagen, dónde va el logo), los temas de contenido y los hashtags, más el logo y la imagen de referencia. Sirve para producir piezas fuera de Met con la misma identidad. Si el negocio todavía no lo armó, `configured` es `false` y lo demás viene vacío. Se arma y se edita desde Ajustes → Mi negocio. No consume Energía.",
+        "description": "La identidad que siguen los Mets de Diseño, Feed y Clip: nombre de la marca, nicho, idiomas y mercados, públicos, voz (tono, frases propias y prohibidas), lo visual (colores, tipografías, estilo de imagen, dónde va el logo), los temas de contenido y los hashtags, más el logo y la imagen de referencia. Sirve para producir piezas fuera de Met con la misma identidad. Si el negocio todavía no lo armó, `configured` es `false` y lo demás viene vacío. Se arma y se edita desde Ajustes → Empresa. No consume Energía.",
         "externalDocs": {
           "description": "Guía: Operación del workspace",
           "url": "https://developers.meteor.com.co/guias/operacion-del-workspace.html"
@@ -84256,7 +85599,7 @@
       "name": "Events"
     },
     {
-      "description": "Los ajustes de Mi negocio: leer y cambiar la descripción y el prompt del negocio que leen todos los Mets.",
+      "description": "Los ajustes de la sección Empresa: leer y cambiar la descripción y el prompt del negocio que leen todos los Mets.",
       "externalDocs": {
         "description": "Guía: Operación del workspace",
         "url": "https://developers.meteor.com.co/guias/operacion-del-workspace.html"

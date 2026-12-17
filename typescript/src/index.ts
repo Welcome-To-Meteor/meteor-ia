@@ -215,7 +215,7 @@ export class Met {
   readonly aiFields: AiFieldsResource;
   /** Videos animados de plantilla con la marca del negocio; cobra Energía por segundo entregado (scope `images:generate`). */
   readonly videos: VideosResource;
-  /** Meteor Studio: recetas de autor (`agents:read` / `agents:write`) y los proyectos de Clip (`files:read`). No consume Energía. */
+  /** Meteor Studio: recetas y estilos de autor (`agents:read` / `agents:write`), los proyectos de Clip (`files:read` / `files:write`) y la voz con tiempos (`audio:generate`, la única que debita Energía). */
   readonly studio: StudioResource;
   /**
    * Introspección de la key: con qué identidad entras (`GET /me`). Es de dónde

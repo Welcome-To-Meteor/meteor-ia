@@ -5118,16 +5118,22 @@ class VideosResource:
 
 
 class StudioResource:
-    """``met.studio`` — Meteor Studio: las **recetas de autor** y la biblioteca de
-    proyectos que hace Clip. No consume Energía.
+    """``met.studio`` — Meteor Studio: las **recetas y los estilos de autor**, la
+    biblioteca de proyectos que hace Clip, y lo que necesita un video hecho fuera de
+    Meteor (la voz con tiempos y la importación). Solo ``generate_voice`` consume Energía.
 
     Una receta de autor es una receta de video A TU NOMBRE, armada sobre una de
     Meteor (``base``: pone el aspecto del video y cómo se graba). Si tu espacio es la
     cuenta propia de un partner, la ve toda su comunidad; si no, solo tu espacio. Clip
     la sigue cuando se le pide un video «con la receta X». Así se sube un recetario:
-    un ``create_recipe`` por receta. Scopes ``agents:read`` / ``agents:write``
-    (recetas) y ``files:read`` (proyectos). Producir o cambiar un video es pedírselo
-    a Clip (``met.runs``)."""
+    un ``create_recipe`` por receta. La cuenta propia de un partner activo puede
+    publicar para todas las cuentas (``visibility="all"``).
+
+    Un estilo de autor es una guía (paleta, letras, movimiento, lo que nunca se hace)
+    con sus archivos, que deben estar en tu Mediateca. Scopes ``agents:read`` /
+    ``agents:write`` (recetas y estilos), ``files:read`` / ``files:write``
+    (proyectos) y ``audio:generate`` (la voz). Producir o cambiar un video es
+    pedírselo a Clip (``met.runs``)."""
 
     def __init__(self, client: MetClient):
         self._client = client
@@ -5155,6 +5161,44 @@ class StudioResource:
     def delete_recipe(self, key: str) -> Dict[str, Any]:
         """Saca del catálogo una receta tuya: Clip y tu comunidad dejan de verla."""
         return self._client.request("DELETE", f"/studio/recipes/{quote(key, safe='')}")
+
+    def list_styles(self) -> Dict[str, Any]:
+        """Los estilos de autor que ve tu espacio (los tuyos, los de tu comunidad y los de
+        todas las cuentas) y para quién publicas."""
+        return self._client.request("GET", "/studio/styles")
+
+    def retrieve_style(self, key: str) -> Dict[str, Any]:
+        """Un estilo de autor que ve tu espacio, por su clave, con su guía y sus archivos."""
+        return self._client.request("GET", f"/studio/styles/{quote(key, safe='')}")
+
+    def create_style(self, **params: Any) -> Dict[str, Any]:
+        """Crea un estilo de autor (a tu nombre). Pide ``name`` y ``purpose``; opcionales
+        ``key``, ``guide``, ``files`` (cada ``url``, de tu Mediateca), ``example_url``,
+        ``visibility``, ``status`` y ``author_name``."""
+        return self._client.request("POST", "/studio/styles", body=params)
+
+    def update_style(self, key: str, **params: Any) -> Dict[str, Any]:
+        """Cambia lo que mandes de un estilo tuyo; ``guide`` y ``files`` reemplazan el valor
+        entero. La clave no cambia."""
+        return self._client.request("PATCH", f"/studio/styles/{quote(key, safe='')}", body=params)
+
+    def delete_style(self, key: str) -> Dict[str, Any]:
+        """Saca del catálogo un estilo tuyo: Clip y quien lo veía dejan de verlo."""
+        return self._client.request("DELETE", f"/studio/styles/{quote(key, safe='')}")
+
+    def generate_voice(self, lines: List[Dict[str, Any]], **params: Any) -> Dict[str, Any]:
+        """Graba la voz de un video que armas fuera de Meteor: por cada línea (``text``, y
+        ``tone`` opcional), un mp3 y el tiempo de cada palabra. Opcionales ``voice`` y
+        ``voice_of``. **Debita Energía** por línea grabada; si una falla, ``complete`` es
+        ``False`` y ``error.line_index`` dice desde dónde volver a pedir."""
+        return self._client.request("POST", "/studio/voice", body={"lines": lines, **params})
+
+    def import_video(self, asset_id: str, title: str, **params: Any) -> Dict[str, Any]:
+        """Deja en «Mis videos» un MP4 terminado que ya está en tu Mediateca. Opcionales
+        ``recipe_key``, ``style_key``, ``notes``, ``format`` y ``duration_s``."""
+        return self._client.request(
+            "POST", "/studio/projects/import", body={"asset_id": asset_id, "title": title, **params}
+        )
 
     def list_projects(self) -> List[Dict[str, Any]]:
         """Los proyectos de Meteor Studio, lo más reciente primero, con lo último exportado."""

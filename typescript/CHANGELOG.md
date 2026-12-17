@@ -10,6 +10,13 @@ Todas las novedades notables del SDK `@meteor.ia/sdk`. El formato sigue
 - **Cobro por ejecución para Tech Partners** (contrato 3.165.0): `met.partner.energy.executions()` lista cada
   ejecución cobrada en tus cuentas, al precio del usuario, con quién la pidió y de qué bolsa salió (tipo
   `PartnerExecutionCharge`). El evento `partner.account.execution_charged` trae la misma fila en tiempo real.
+- **`met.studio`: estilos de autor, recetas para todas las cuentas y videos hechos fuera de Meteor** (contrato
+  3.167.0). Estilos: `listStyles()`, `retrieveStyle(key)`, `createStyle(params)`, `updateStyle(key, params)` y
+  `deleteStyle(key)` (scopes `agents:read` / `agents:write`); los archivos de un estilo van por la URL de tu
+  Mediateca. Las recetas aceptan `visibility: 'all'` desde la cuenta propia de un partner activo, y recetas y
+  estilos traen `withdrawn` y la lista `publishes`. `generateVoice(params)` graba la voz con el tiempo de cada
+  palabra (scope `audio:generate`, **debita Energía**) e `importVideo(params)` deja un MP4 de tu Mediateca en
+  «Mis videos» (scope `files:write`).
 - **`met.broadcasts.list()` dice a cuántos les llegó**: cada difusión trae `delivered_count` (acuse de
   entregado o leído) y `undelivered_count` (flujo fallido o rechazo de Meta). Vienen en `null` mientras
   WhatsApp no confirmó nada; `null` no es 0. `sent_count` sigue contando flujos terminados.
